@@ -13,3 +13,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 # results/*.csv, results/*.meta.json и plots/*.png НЕ игнорируются: их нужно коммитить
+
+*:Zone.Identifier
