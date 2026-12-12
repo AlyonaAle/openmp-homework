@@ -88,14 +88,60 @@ static double forces_seq(int n, int lj, const double *x, const double *y, const 
 static double forces_full(int n, int lj, const double *x, const double *y, const double *z,
                           const double *q, double *fx, double *fy, double *fz)
 {
-    return forces_seq(n, lj, x, y, z, q, fx, fy, fz);
+    double e = 0.0;
+    for (int i = 0; i < n; i++)
+        fx[i] = fy[i] = fz[i] = 0.0;
+
+    #pragma omp parallel for default(none) shared(n, lj, x, y, z, q, fx, fy, fz) reduction(+:e) schedule(runtime)
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i == j)
+                continue;
+            double dx = x[i] - x[j];
+            double dy = y[i] - y[j];
+            double dz = z[i] - z[j];
+            double c;
+            e += pair(lj, q[i], q[j], dx * dx + dy * dy + dz * dz, &c);
+            fx[i] += c * dx;
+            fy[i] += c * dy;
+            fz[i] += c * dz;
+        }
+    }
+
+    return 0.5 * e;
+
+
 }
 
 /* TODO: треугольный цикл, без гонок */
 static double forces_tri(int n, int lj, const double *x, const double *y, const double *z,
                          const double *q, double *fx, double *fy, double *fz)
 {
-    return forces_seq(n, lj, x, y, z, q, fx, fy, fz);
+
+    double e = 0.0;
+    for (int i = 0; i < n; i++)
+        fx[i] = fy[i] = fz[i] = 0.0;
+
+    #pragma omp parallel for default(none) shared(n, lj, x, y, z, q) reduction(+:e, fx[:n], fy[:n], fz[:n]) schedule(runtime)
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            double dx = x[i] - x[j];
+            double dy = y[i] - y[j];
+            double dz = z[i] - z[j];
+            double c;
+
+            e += pair(lj, q[i], q[j], dx * dx + dy * dy + dz * dz, &c);
+            fx[i] += c * dx;
+            fy[i] += c * dy;
+            fz[i] += c * dz;
+            fx[j] -= c * dx;
+            fy[j] -= c * dy;
+            fz[j] -= c * dz;
+        }
+    }
+
+    return e;
+
 }
 
 int main(int argc, char **argv)
