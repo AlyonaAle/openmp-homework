@@ -83,20 +83,52 @@ static long basins_seq(variant_t p, int nx, int ny, signed char *root, unsigned 
 }
 
 /* TODO: параллельная версия */
-static long basins_par(variant_t p, int nx, int ny, signed char *root, unsigned short *iters)
+
+static long basins_par(variant_t p, int nx, int ny,
+                       signed char *root, unsigned short *iters)
 {
     long total = 0;
-    for (int j = 0; j < ny; j++)
-        for (int i = 0; i < nx; i++) {
-            double x = p.cx - p.w + 2.0 * p.w * (i + 0.5) / nx;
-            double y = p.cy - p.w + 2.0 * p.w * (j + 0.5) / ny;
-            int r, it = newton_point(x, y, p.m, &r);
-            root[(size_t)j * nx + i] = (signed char)r;
-            iters[(size_t)j * nx + i] = (unsigned short)it;
-            total += it;
-        }
+    int nthreads = 0;
+    double *times = calloc(omp_get_max_threads(), sizeof(double));
+
+    if (!times) {
+        fprintf(stderr, "Не хватает памяти\n");
+        exit(1);
+    }
+
+    #pragma omp parallel default(none) \
+        shared(p, nx, ny, root, iters, times, nthreads) \
+        reduction(+:total)
+    {
+        int tid = omp_get_thread_num();
+
+        #pragma omp single
+        nthreads = omp_get_num_threads();
+
+        double start = omp_get_wtime();
+
+        #pragma omp for schedule(runtime) nowait
+        for (int j = 0; j < ny; j++)
+            for (int i = 0; i < nx; i++) {
+                double x = p.cx - p.w + 2.0 * p.w * (i + 0.5) / nx;
+                double y = p.cy - p.w + 2.0 * p.w * (j + 0.5) / ny;
+
+                int r, it = newton_point(x, y, p.m, &r);
+                root[(size_t)j * nx + i] = (signed char)r;
+                iters[(size_t)j * nx + i] = (unsigned short)it;
+                total += it;
+            }
+
+        times[tid] = omp_get_wtime() - start;
+    }
+
+    for (int t = 0; t < nthreads; t++)
+        fprintf(stderr, "Поток %d: %.6f с\n", t, times[t]);
+
+    free(times);
     return total;
 }
+
 
 /* Цветная картинка: оттенок - корень, яркость - число итераций */
 static void write_bmp(const char *fn, const signed char *root, const unsigned short *it, int w, int h)
