@@ -128,8 +128,40 @@ static int dep_critical(const problem_t *P, double *rho)
    deposit_one: внутри неё обновления не атомарные — разверните её код здесь. */
 static int dep_atomic(const problem_t *P, double *rho)
 {
-    (void)P; (void)rho;
-    return NOT_IMPL;
+    #pragma omp parallel for default(none) shared(P, rho)
+    for (long p = 0; p < P->np; p++) {
+        int m = P->m;
+        double sx = P->x[p];
+        int i = (int)sx;
+        double wx = sx - i;
+        int i1 = (i + 1 == m) ? 0 : i + 1;
+
+        if (P->dim == 1) {
+            #pragma omp atomic update
+            rho[i] += 1.0 - wx;
+
+            #pragma omp atomic update
+            rho[i1] += wx;
+        } else {
+            double sy = P->y[p];
+            int j = (int)sy;
+            double wy = sy - j;
+            int j1 = (j + 1 == m) ? 0 : j + 1;
+
+            #pragma omp atomic update
+            rho[(size_t)i * m + j] += (1.0 - wx) * (1.0 - wy);
+
+            #pragma omp atomic update
+            rho[(size_t)i * m + j1] += (1.0 - wx) * wy;
+
+            #pragma omp atomic update
+            rho[(size_t)i1 * m + j] += wx * (1.0 - wy);
+
+            #pragma omp atomic update
+            rho[(size_t)i1 * m + j1] += wx * wy;
+        }
+    }
+    return 0;
 }
 
 /* 3. Приватные сетки. TODO: у каждого потока своя копия сетки (P->ng узлов),
