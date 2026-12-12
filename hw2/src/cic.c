@@ -113,8 +113,14 @@ static int dep_seq(const problem_t *P, double *rho)
    защитить критической секцией. Ожидайте, что это будет медленно. */
 static int dep_critical(const problem_t *P, double *rho)
 {
-    (void)P; (void)rho;
-    return NOT_IMPL;
+    #pragma omp parallel for default(none) shared(P, rho)
+    for (long p = 0; p < P->np; p++) {
+        #pragma omp critical
+        {
+            deposit_one(P, p, rho);
+        }
+    }
+    return 0;
 }
 
 /* 2. atomic. TODO: parallel for по частицам; каждое из 2 (1D) или 4 (2D)
