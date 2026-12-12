@@ -1,0 +1,43 @@
+{
+  "created": "2026-12-12T19:33:49",
+  "hostname": "Mozart-Kids",
+  "platform": "Linux-4.4.0-19041-Microsoft-x86_64-with-glibc2.43",
+  "processor": "",
+  "cpu_count_logical": 2,
+  "python": "3.14.4",
+  "cmd": "./build/newton 1 {nx} {nx} par",
+  "threads": [
+    1,
+    2,
+    4
+  ],
+  "set": {
+    "nx": [
+      "2000"
+    ]
+  },
+  "env_sweep": {
+    "OMP_SCHEDULE": [
+      "static",
+      "static,16"
+    ]
+  },
+  "repeat": 5,
+  "warmup": 1,
+  "omp_env": {},
+  "argv": [
+    "../tools/bench.py",
+    "--cmd",
+    "./build/newton 1 {nx} {nx} par",
+    "--threads",
+    "1,2,4",
+    "--set",
+    "nx=2000",
+    "--env",
+    "OMP_SCHEDULE=static;static,16",
+    "--repeat",
+    "5",
+    "--out",
+    "results/newton_scaling.csv"
+  ]
+}

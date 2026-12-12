@@ -1,0 +1,45 @@
+{
+  "created": "2026-12-12T19:29:53",
+  "hostname": "Mozart-Kids",
+  "platform": "Linux-4.4.0-19041-Microsoft-x86_64-with-glibc2.43",
+  "processor": "",
+  "cpu_count_logical": 2,
+  "python": "3.14.4",
+  "cmd": "./build/newton 1 {nx} {nx} par",
+  "threads": [
+    4
+  ],
+  "set": {
+    "nx": [
+      "2000"
+    ]
+  },
+  "env_sweep": {
+    "OMP_SCHEDULE": [
+      "dynamic,1",
+      "dynamic,4",
+      "dynamic,16",
+      "dynamic,64",
+      "dynamic,256",
+      "dynamic,1024"
+    ]
+  },
+  "repeat": 5,
+  "warmup": 1,
+  "omp_env": {},
+  "argv": [
+    "../tools/bench.py",
+    "--cmd",
+    "./build/newton 1 {nx} {nx} par",
+    "--threads",
+    "4",
+    "--set",
+    "nx=2000",
+    "--env",
+    "OMP_SCHEDULE=dynamic,1;dynamic,4;dynamic,16;dynamic,64;dynamic,256;dynamic,1024",
+    "--repeat",
+    "5",
+    "--out",
+    "results/newton_chunk.csv"
+  ]
+}

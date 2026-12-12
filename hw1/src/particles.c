@@ -114,6 +114,8 @@ static double forces_full(int n, int lj, const double *x, const double *y, const
 }
 
 /* TODO: треугольный цикл, без гонок */
+#include "../review/external_full.h"
+
 static double forces_tri(int n, int lj, const double *x, const double *y, const double *z,
                          const double *q, double *fx, double *fy, double *fz)
 {
@@ -168,6 +170,8 @@ int main(int argc, char **argv)
         double *gx = malloc(n * sizeof *gx), *gy = malloc(n * sizeof *gy), *gz = malloc(n * sizeof *gz);
         double e1 = forces_seq(n, p.lj, x, y, z, q, fx, fy, fz), e2;
         if (strcmp(mode + 6, "full") == 0) e2 = forces_full(n, p.lj, x, y, z, q, gx, gy, gz);
+        else if (strcmp(mode + 6, "external") == 0)
+            e2 = forces_full_external(n, p.lj, x, y, z, q, gx, gy, gz);
         else                               e2 = forces_tri (n, p.lj, x, y, z, q, gx, gy, gz);
         double fmaxv = 0.0, dmax = 0.0;
         for (int i = 0; i < n; i++) {

@@ -1,0 +1,42 @@
+{
+  "created": "2026-12-12T21:11:02",
+  "hostname": "Mozart-Kids",
+  "platform": "Linux-4.4.0-19041-Microsoft-x86_64-with-glibc2.43",
+  "processor": "",
+  "cpu_count_logical": 2,
+  "python": "3.14.4",
+  "cmd": "./review/external 1 {mode}",
+  "threads": [
+    4
+  ],
+  "set": {
+    "mode": [
+      "full",
+      "tri"
+    ]
+  },
+  "env_sweep": {
+    "OMP_SCHEDULE": [
+      "static",
+      "dynamic,16"
+    ]
+  },
+  "repeat": 5,
+  "warmup": 1,
+  "omp_env": {},
+  "argv": [
+    "../tools/bench.py",
+    "--cmd",
+    "./review/external 1 {mode}",
+    "--threads",
+    "4",
+    "--set",
+    "mode=full,tri",
+    "--env",
+    "OMP_SCHEDULE=static;dynamic,16",
+    "--repeat",
+    "5",
+    "--out",
+    "results/external_particles.csv"
+  ]
+}
