@@ -1,0 +1,48 @@
+{
+  "created": "2026-12-13T14:41:50",
+  "hostname": "Mozart-Kids",
+  "platform": "Linux-4.4.0-19041-Microsoft-x86_64-with-glibc2.43",
+  "processor": "",
+  "cpu_count_logical": 2,
+  "python": "3.14.4",
+  "cmd": "./build/cic 1 {method} {n}",
+  "threads": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "set": {
+    "method": [
+      "seq",
+      "critical",
+      "atomic",
+      "private",
+      "reduction"
+    ],
+    "n": [
+      "5000000"
+    ]
+  },
+  "env_sweep": {},
+  "repeat": 5,
+  "warmup": 1,
+  "omp_env": {
+    "OMP_STACKSIZE": "512M"
+  },
+  "argv": [
+    "../tools/bench.py",
+    "--cmd",
+    "./build/cic 1 {method} {n}",
+    "--threads",
+    "1,2,4,8",
+    "--set",
+    "method=seq,critical,atomic,private,reduction",
+    "--set",
+    "n=5000000",
+    "--repeat",
+    "5",
+    "--out",
+    "results/methods.csv"
+  ]
+}
