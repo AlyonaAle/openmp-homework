@@ -1,0 +1,48 @@
+==4664==WARNING: invalid path to external symbolizer!
+==4664==WARNING: Failed to use and restart external symbolizer!
+==================
+WARNING: ThreadSanitizer: data race (pid=4664)
+  Atomic read of size 1 at 0x726c00001ac0 by main thread:
+    #0 <null> <null> (hunt8_tsan+0x6734b) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (libomp.so.5+0xfe584) (BuildId: 61750da9f4a05edde55776bf36db407eea69d3fb)
+    #2 <null> <null> (libc.so.6+0x2a600) (BuildId: bafde70e5a4c09180547ce14c4440421e46a7a5c)
+
+  Previous write of size 1 at 0x726c00001ac0 by thread T3:
+    #0 <null> <null> (hunt8_tsan+0x67020) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (libomp.so.5+0xfac61) (BuildId: 61750da9f4a05edde55776bf36db407eea69d3fb)
+
+  Location is heap block of size 1632 at 0x726c00001500 allocated by main thread:
+    #0 <null> <null> (hunt8_tsan+0x632b4) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (libomp.so.5+0x5cc1b) (BuildId: 61750da9f4a05edde55776bf36db407eea69d3fb)
+    #2 <null> <null> (libc.so.6+0x2a600) (BuildId: bafde70e5a4c09180547ce14c4440421e46a7a5c)
+
+  Thread T3 (tid=4668, running) created by main thread at:
+    #0 <null> <null> (hunt8_tsan+0x6563e) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (libomp.so.5+0xf9477) (BuildId: 61750da9f4a05edde55776bf36db407eea69d3fb)
+    #2 <null> <null> (libc.so.6+0x2a600) (BuildId: bafde70e5a4c09180547ce14c4440421e46a7a5c)
+
+SUMMARY: ThreadSanitizer: data race (/home/Alionka/openmp-homework/hw2/build/hunt8_tsan+0x6734b) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0) 
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=4664)
+  Read of size 8 at 0x7f4919361d40 by main thread:
+    #0 <null> <null> (hunt8_tsan+0xea547) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (libc.so.6+0x2a600) (BuildId: bafde70e5a4c09180547ce14c4440421e46a7a5c)
+
+  Previous write of size 8 at 0x7f4919361d40 by thread T1:
+    #0 <null> <null> (hunt8_tsan+0xea98d) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (libomp.so.5+0x1220f8) (BuildId: 61750da9f4a05edde55776bf36db407eea69d3fb)
+
+  Location is heap block of size 800000 at 0x7f4919331000 allocated by main thread:
+    #0 <null> <null> (hunt8_tsan+0x632b4) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (hunt8_tsan+0xea4b2) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #2 <null> <null> (libc.so.6+0x2a600) (BuildId: bafde70e5a4c09180547ce14c4440421e46a7a5c)
+
+  Thread T1 (tid=4666, running) created by main thread at:
+    #0 <null> <null> (hunt8_tsan+0x6563e) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0)
+    #1 <null> <null> (libomp.so.5+0xf9477) (BuildId: 61750da9f4a05edde55776bf36db407eea69d3fb)
+    #2 <null> <null> (libc.so.6+0x2a600) (BuildId: bafde70e5a4c09180547ce14c4440421e46a7a5c)
+
+SUMMARY: ThreadSanitizer: data race (/home/Alionka/openmp-homework/hw2/build/hunt8_tsan+0xea547) (BuildId: 9aa6ad6b17b4600ec5b48855780b2c7cc0abd8c0) 
+==================
+ThreadSanitizer: reported 2 warnings
