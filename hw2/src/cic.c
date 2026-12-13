@@ -209,8 +209,14 @@ static int dep_private(const problem_t *P, double *rho)
    падает с Segmentation fault — разберитесь почему (это вопрос защиты). */
 static int dep_reduction(const problem_t *P, double *rho)
 {
-    (void)P; (void)rho;
-    return NOT_IMPL;
+    size_t ng = P->ng;
+
+    #pragma omp parallel for default(none) shared(P, ng) reduction(+:rho[:ng]) schedule(static)
+    for (long p = 0; p < P->np; p++) {
+        deposit_one(P, p, rho);
+    }
+
+    return 0;
 }
 
 /* 5. (Необязательно, бонус) Своя стратегия без atomic и без копий сетки:
