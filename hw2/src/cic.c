@@ -170,8 +170,38 @@ static int dep_atomic(const problem_t *P, double *rho)
    стоит памяти на вашем варианте и где копию лучше обнулять. */
 static int dep_private(const problem_t *P, double *rho)
 {
-    (void)P; (void)rho;
-    return NOT_IMPL;
+    int nthreads = omp_get_max_threads();
+    double **local = calloc((size_t)nthreads, sizeof *local);
+    if (!local) return 1;
+
+    for (int t = 0; t < nthreads; t++) {
+        local[t] = calloc(P->ng, sizeof **local);
+        if (!local[t]) {
+            for (int j = 0; j < t; j++) free(local[j]);
+            free(local);
+            return 1;
+        }
+    }
+
+    #pragma omp parallel for default(none) shared(P, local) schedule(static)
+    for (long p = 0; p < P->np; p++) {
+        int tid = omp_get_thread_num();
+        deposit_one(P, p, local[tid]);
+    }
+
+    #pragma omp parallel for default(none) shared(P, rho, local, nthreads) schedule(static)
+    for (size_t g = 0; g < P->ng; g++) {
+        double sum = 0.0;
+        for (int t = 0; t < nthreads; t++) {
+            sum += local[t][g];
+        }
+        rho[g] += sum;
+    }
+
+    for (int t = 0; t < nthreads; t++) free(local[t]);
+    free(local);
+
+    return 0;
 }
 
 /* 4. Редукция по массиву (OpenMP 4.5). TODO: одна директива
