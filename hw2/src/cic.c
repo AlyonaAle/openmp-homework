@@ -222,11 +222,7 @@ static int dep_reduction(const problem_t *P, double *rho)
 /* 5. (Необязательно, бонус) Своя стратегия без atomic и без копий сетки:
    например, сортировка частиц по полосам сетки и двухцветная раскраска
    полос («чётные полосы параллельно, потом нечётные»). */
-static int dep_custom(const problem_t *P, double *rho)
-{
-    (void)P; (void)rho;
-    return NOT_IMPL;
-}
+#include "../review/external_adapted.c"
 
 /* ---------- инфраструктура ---------- */
 typedef int (*dep_fn)(const problem_t *, double *);
