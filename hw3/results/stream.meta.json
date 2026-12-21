@@ -1,0 +1,31 @@
+{
+  "created": "2026-12-21T19:35:39",
+  "hostname": "DESKTOP-8COVIV8",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "processor": "",
+  "cpu_count_logical": 8,
+  "python": "3.14.4",
+  "cmd": "./build/stream",
+  "threads": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "set": {},
+  "env_sweep": {},
+  "repeat": 3,
+  "warmup": 1,
+  "omp_env": {},
+  "argv": [
+    "../tools/bench.py",
+    "--cmd",
+    "./build/stream",
+    "--threads",
+    "1,2,4,8",
+    "--repeat",
+    "3",
+    "--out",
+    "results/stream.csv"
+  ]
+}
