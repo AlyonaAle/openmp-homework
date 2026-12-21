@@ -186,6 +186,8 @@ static double *solve_B(const grid_t *g, int steps, double *u0, double *un0)
     return u;
 }
 
+#include "../review/external.c"
+
 static double max_error(const grid_t *g, const double *u, double t)
 {
     double err = 0.0;
@@ -196,6 +198,27 @@ static double max_error(const grid_t *g, const double *u, double t)
     return err;
 }
 
+
+static void stability(const variant_t *v)
+{
+    int n = 64, steps = 100;
+    for (int k = 0; k < 2; k++) {
+        grid_t g = make_grid(v, n);
+        g.r = k ? 0.3 : 0.2;
+        g.tau = g.r * g.h * g.h / g.a;
+        size_t sz = (size_t)g.ld * g.ld;
+        double *u = malloc(sz * sizeof *u), *un = malloc(sz * sizeof *un);
+        if (!u || !un) { fprintf(stderr, "malloc failed\n"); exit(1); }
+        init(&g, u, un);
+        for (int i = 1; i <= g.last; i++)
+            for (int j = 1; j <= g.last; j++)
+                AT(&g, u, i, j) += (i+j)%2 ? -1e-8 : 1e-8;
+        double *res = solve_seq(&g, steps, u, un);
+        printf("r=%.1f N=%d steps=%d error=%.6e\n",
+               g.r, n, steps, max_error(&g, res, steps*g.tau));
+        free(u); free(un);
+    }
+}
 typedef double *(*solver_t)(const grid_t *, int, double *, double *);
 
 /* прогон: steps <= 0 — до T = 0.5/lam; возвращает ошибку, время — через *time */
@@ -240,7 +263,7 @@ static double convergence(const variant_t *v, int n0)
 int main(int argc, char **argv)
 {
     if (argc < 3) {
-        fprintf(stderr, "использование: %s V seq|A|B|test|conv [N|strong|weak] [steps]\n", argv[0]);
+        fprintf(stderr, "использование: %s V seq|A|B|C|test|conv|audit|stability [N|strong|weak] [steps]\n", argv[0]);
         return 2;
     }
     int V = atoi(argv[1]);
@@ -263,6 +286,23 @@ int main(int argc, char **argv)
         printf("RESULT %.4f\n", p);
         return 0;
     }
+    
+    if (strcmp(method, "stability") == 0) {
+        stability(v);
+        return 0;
+    }
+    if (strcmp(method, "audit") == 0) {
+        const int nn = 64, st = 50;
+        double t, *ref = NULL, *fc = NULL;
+        run(v, nn, st, solve_seq, &t, &ref);
+        run(v, nn, st, solve_C, &t, &fc);
+        size_t sz = (size_t)(nn+2)*(nn+2)*sizeof(double);
+        int ok = ref && fc && memcmp(ref, fc, sz) == 0;
+        printf("C: %s\n", ok ? "совпадает с seq побитово" : "ОТЛИЧАЕТСЯ");
+        free(ref); free(fc);
+        return ok ? 0 : 1;
+    }
+
     if (strcmp(method, "test") == 0) {
         int nn = n, st = (steps > 0) ? steps : 50;
         double t, *ref = NULL, *fa = NULL, *fb = NULL;
@@ -286,6 +326,7 @@ int main(int argc, char **argv)
     if (strcmp(method, "seq") == 0) solve = solve_seq;
     else if (strcmp(method, "A") == 0) solve = solve_A;
     else if (strcmp(method, "B") == 0) solve = solve_B;
+    else if (strcmp(method, "C") == 0) solve = solve_C;
     else { fprintf(stderr, "неизвестный метод %s\n", method); return 2; }
 
     double t;

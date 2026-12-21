@@ -51,3 +51,20 @@ plots:
 clean: clean-common
 
 .PHONY: all test tsan bench plots clean
+
+
+# Дополнительная проверка внешней версии.
+build/heat$(EXE) build/heat_tsan$(EXE): review/external.c
+
+test: audit_test
+audit_test: build/heat$(EXE)
+	@for t in $(TEST_THREADS); do OMP_NUM_THREADS=$$t ./build/heat$(EXE) $(V) audit 64 || exit 1; done
+
+tsan: audit_tsan
+audit_tsan: build/heat_tsan$(EXE)
+	@$(call run_tsan,./build/heat_tsan$(EXE) $(V) audit 64)
+
+build/overhead$(EXE): review/overhead.c | build
+	$(CC) $(CFLAGS) $(OMPFLAGS) $< -o $@ $(OMPLIBS) $(LDLIBS)
+
+.PHONY: audit_test audit_tsan
