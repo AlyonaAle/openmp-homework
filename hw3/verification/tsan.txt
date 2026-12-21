@@ -1,0 +1,5 @@
+clang -g -O1 -std=c11 -fsanitize=thread -fopenmp src/heat.c -o build/heat_tsan  -lm
+TSan: OMP_NUM_THREADS=2 ./build/heat_tsan 1 audit 64
+TSan: OMP_NUM_THREADS=4 ./build/heat_tsan 1 audit 64
+TSan: OMP_NUM_THREADS=2 ./build/heat_tsan 1 test
+TSan: OMP_NUM_THREADS=4 ./build/heat_tsan 1 test
